@@ -234,6 +234,24 @@ test("cleanup helpers remove duplicate lines and normalize unicode", () => {
     superbString.removeDuplicateLines("first\nsecond\nfirst\n\nsecond\nthird"),
     "first\nsecond\n\nthird"
   );
+  assert.equal(
+    superbString.removeDuplicateLines("One.\n\nTwo.\n\nThree."),
+    "One.\n\nTwo.\n\nThree."
+  );
+  assert.deepEqual(
+    superbString.splitIntoParagraphs(
+      superbString.removeDuplicateLines("One.\n\nTwo.\n\nThree.")
+    ),
+    ["One.", "Two.", "Three."]
+  );
+  assert.equal(
+    superbString.removeDuplicateLines("One.\n\nTwo.\n\nOne.\n\nThree."),
+    "One.\n\nTwo.\n\nThree."
+  );
+  assert.equal(
+    superbString.removeDuplicateLines("One.\n\nTwo.\n\nOne."),
+    "One.\n\nTwo."
+  );
   assert.equal(superbString.removeDuplicateLines("same\r\nsame\r\nother"), "same\nother");
   assert.equal(superbString.removeDuplicateLines(""), "");
 

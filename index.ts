@@ -395,6 +395,8 @@ export const sentenceCount = (str: string) => {
 
 /**
  * Removes repeated lines while preserving the first occurrence order.
+ * Blank lines are never treated as duplicates, and removing a duplicate
+ * line does not leave extra blank lines.
  *
  * @param {string} str - The input string.
  * @returns {string} The text without duplicate lines.
@@ -402,14 +404,38 @@ export const sentenceCount = (str: string) => {
 export const removeDuplicateLines = (str: string) => {
   const seen = new Set<string>();
   const lines = normalizeLineEndings(str).split("\n");
-  const uniqueLines = lines.filter((line) => {
+  const uniqueLines: string[] = [];
+  let skippedDuplicate = false;
+
+  for (const line of lines) {
+    if (line.trim() === "") {
+      const lastLine = uniqueLines[uniqueLines.length - 1];
+      if (skippedDuplicate && lastLine !== undefined && lastLine.trim() === "") {
+        continue;
+      }
+      uniqueLines.push(line);
+      continue;
+    }
+
     if (seen.has(line)) {
-      return false;
+      skippedDuplicate = true;
+      continue;
     }
 
     seen.add(line);
-    return true;
-  });
+    skippedDuplicate = false;
+    uniqueLines.push(line);
+  }
+
+  if (skippedDuplicate && lines[lines.length - 1].trim() !== "") {
+    while (
+      uniqueLines.length > 0 &&
+      uniqueLines[uniqueLines.length - 1].trim() === ""
+    ) {
+      uniqueLines.pop();
+    }
+  }
+
   return uniqueLines.join("\n");
 };
 
