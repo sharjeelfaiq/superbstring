@@ -1492,7 +1492,7 @@ export const extractCodeBlocks = (str: string) => {
 };
 
 /**
- * Removes triple-backtick fenced Markdown code blocks.
+ * Removes fenced Markdown code blocks (three or more backticks).
  *
  * @param {string} str - The Markdown string.
  * @returns {string} The string with code blocks removed.
@@ -1504,17 +1504,45 @@ export const removeCodeBlocks = (str: string) => {
   while (cursor < str.length) {
     const open = str.indexOf("```", cursor);
     if (open === -1) break;
-    const lineEnd = str.indexOf("\n", open + 3);
+    let fenceEnd = open;
+    while (fenceEnd < str.length && str[fenceEnd] === "`") fenceEnd++;
+    const fenceLen = fenceEnd - open;
+    const lineEnd = str.indexOf("\n", fenceEnd);
     if (lineEnd === -1) break;
-    const info = str.slice(open + 3, lineEnd);
+    const info = str.slice(fenceEnd, lineEnd);
     if (info.includes("`")) {
-      cursor = open + 3;
+      cursor = fenceEnd;
       continue;
     }
-    const close = str.indexOf("```", lineEnd + 1);
-    if (close === -1) break;
-    ranges.push([open, close + 3]);
-    cursor = close + 3;
+
+    let closeStart = -1;
+    let closeEnd = -1;
+    let search = lineEnd + 1;
+    while (search < str.length) {
+      const nextLine = str.indexOf("\n", search);
+      const endOfLine = nextLine === -1 ? str.length : nextLine;
+      let p = search;
+      while (p < endOfLine && (str[p] === " " || str[p] === "\t")) p++;
+      if (str[p] === "`") {
+        let runEnd = p;
+        while (runEnd < endOfLine && str[runEnd] === "`") runEnd++;
+        if (runEnd - p >= fenceLen) {
+          let after = runEnd;
+          while (after < endOfLine && (str[after] === " " || str[after] === "\t")) after++;
+          const lineTail = str[after] === "\r" && after + 1 === endOfLine ? after + 1 : after;
+          if (lineTail === endOfLine) {
+            closeStart = p;
+            closeEnd = after;
+            break;
+          }
+        }
+      }
+      if (nextLine === -1) break;
+      search = nextLine + 1;
+    }
+    if (closeStart === -1) break;
+    ranges.push([open, closeEnd]);
+    cursor = closeEnd;
   }
 
   if (ranges.length === 0) return str.trim();

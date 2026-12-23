@@ -6,6 +6,10 @@ This project follows the spirit of [Keep a Changelog](https://keepachangelog.com
 
 ## [Unreleased]
 
+### Fixed
+
+- `removeCodeBlocks` supports code fences of four or more backticks, ignores shorter inner fences, and stays linear on long runs of backticks.
+
 ## [2.7.3]
 
 ### Fixed
