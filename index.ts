@@ -1540,53 +1540,78 @@ export type CodeBlock = {
   code: string;
 };
 
-/**
- * Extracts triple-backtick fenced Markdown code blocks.
- *
- * @param {string} str - The Markdown string.
- * @returns {CodeBlock[]} Extracted code blocks.
- */
-export const extractCodeBlocks = (str: string) => {
-  const blocks: CodeBlock[] = [];
-  const codeBlockRegex = /```([^\r\n`]*)\r?\n([\s\S]*?)```/g;
-  let match = codeBlockRegex.exec(str);
+type ScannedCodeBlock = CodeBlock & {
+  start: number;
+  end: number;
+};
 
-  while (match) {
-    blocks.push({
-      language: match[1].trim(),
-      code: match[2].replace(/^\r?\n|\r?\n$/g, ""),
-    });
-    match = codeBlockRegex.exec(str);
+const scanCodeBlockFences = (str: string): ScannedCodeBlock[] => {
+  const blocks: ScannedCodeBlock[] = [];
+  const openFenceRegex = /(?:^|[^`])(`{3,})([^\r\n`]*)$/;
+  const closeFenceRegex = /(?:^|[^`])(`{3,})[ \t]*$/;
+
+  let openFence: { start: number; fenceLen: number; language: string; contentStart: number } | null = null;
+  let lineStart = 0;
+
+  while (lineStart <= str.length) {
+    const nl = str.indexOf("\n", lineStart);
+    const hasNewline = nl !== -1;
+    const rawLineEnd = hasNewline ? nl : str.length;
+    const lineEnd = rawLineEnd > lineStart && str[rawLineEnd - 1] === "\r" ? rawLineEnd - 1 : rawLineEnd;
+    const line = str.slice(lineStart, lineEnd);
+    const nextLineStart = hasNewline ? nl + 1 : str.length + 1;
+
+    if (!openFence) {
+      const openMatch = openFenceRegex.exec(line);
+      if (openMatch && hasNewline) {
+        const ticksOffset = openMatch.index + (openMatch[0].length - openMatch[1].length - openMatch[2].length);
+        openFence = {
+          start: lineStart + ticksOffset,
+          fenceLen: openMatch[1].length,
+          language: openMatch[2].trim(),
+          contentStart: nextLineStart,
+        };
+      }
+    } else {
+      const closeMatch = closeFenceRegex.exec(line);
+      if (closeMatch && closeMatch[1].length >= openFence.fenceLen) {
+        const trailingSpaces = closeMatch[0].length - closeMatch[1].length - (closeMatch[0].startsWith("`") ? 0 : 1);
+        const closeTicksEnd = lineEnd - trailingSpaces;
+        const closeTicksStart = closeTicksEnd - closeMatch[1].length;
+        blocks.push({
+          language: openFence.language,
+          code: str.slice(openFence.contentStart, closeTicksStart).replace(/^\r?\n|\r?\n$/g, ""),
+          start: openFence.start,
+          end: closeTicksEnd,
+        });
+        openFence = null;
+      }
+    }
+
+    lineStart = nextLineStart;
   }
 
   return blocks;
 };
 
 /**
- * Removes triple-backtick fenced Markdown code blocks.
+ * Extracts fenced Markdown code blocks.
+ *
+ * @param {string} str - The Markdown string.
+ * @returns {CodeBlock[]} Extracted code blocks.
+ */
+export const extractCodeBlocks = (str: string) => {
+  return scanCodeBlockFences(str).map(({ language, code }) => ({ language, code }));
+};
+
+/**
+ * Removes fenced Markdown code blocks.
  *
  * @param {string} str - The Markdown string.
  * @returns {string} The string with code blocks removed.
  */
 export const removeCodeBlocks = (str: string) => {
-  const ranges: Array<[number, number]> = [];
-  let cursor = 0;
-
-  while (cursor < str.length) {
-    const open = str.indexOf("```", cursor);
-    if (open === -1) break;
-    const lineEnd = str.indexOf("\n", open + 3);
-    if (lineEnd === -1) break;
-    const info = str.slice(open + 3, lineEnd);
-    if (info.includes("`")) {
-      cursor = open + 3;
-      continue;
-    }
-    const close = str.indexOf("```", lineEnd + 1);
-    if (close === -1) break;
-    ranges.push([open, close + 3]);
-    cursor = close + 3;
-  }
+  const ranges: Array<[number, number]> = scanCodeBlockFences(str).map(({ start, end }) => [start, end]);
 
   if (ranges.length === 0) return str.trim();
 
