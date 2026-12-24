@@ -702,6 +702,14 @@ test("extractCodeBlocks returns fenced markdown code blocks", () => {
       { language: "", code: "raw" },
     ]
   );
+  assert.deepEqual(
+    superbString.extractCodeBlocks('```js\nconst f = "```";\nconst y = 1;\n```'),
+    [{ language: "js", code: 'const f = "```";\nconst y = 1;' }]
+  );
+  assert.deepEqual(
+    superbString.extractCodeBlocks("````md\n```js\nx\n```\n````"),
+    [{ language: "md", code: "```js\nx\n```" }]
+  );
   assert.deepEqual(superbString.extractCodeBlocks("no blocks"), []);
 });
 
@@ -710,6 +718,17 @@ test("removeCodeBlocks removes fenced markdown code and keeps prose", () => {
     superbString.removeCodeBlocks("before\n```js\nconsole.log(1);\n```\nafter\n```\nraw\n```"),
     "before\nafter"
   );
+  assert.equal(
+    superbString.removeCodeBlocks('before\n```js\nconst f = "```";\nconst y = 1;\n```\nafter'),
+    "before\nafter"
+  );
+  assert.equal(
+    superbString.removeCodeBlocks("before\n````md\n```js\nx\n```\n````\nafter"),
+    "before\nafter"
+  );
+  const started = performance.now();
+  assert.deepEqual(superbString.extractCodeBlocks("```js\nx\n".repeat(10_000)), []);
+  assert.ok(performance.now() - started < 500);
   const withParagraphs = "Para one.\n\nPara two.\n\n```js\nx\n```\n\nPara three.";
   const cleaned = superbString.removeCodeBlocks(withParagraphs);
   assert.equal(cleaned, "Para one.\n\nPara two.\n\nPara three.");
