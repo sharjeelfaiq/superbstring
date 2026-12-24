@@ -6,6 +6,13 @@ This project follows the spirit of [Keep a Changelog](https://keepachangelog.com
 
 ## [Unreleased]
 
+## [2.7.5]
+
+### Fixed
+
+- `extractCodeBlocks` and `removeCodeBlocks` support fences longer than three backticks. A block now closes at the first run of backticks that is at least as long as the opening fence and ends its line, so backticks inside the code no longer cut the block short.
+- `extractJson` no longer throws on a string with millions of escaped characters.
+
 ## [2.7.4]
 
 ### Fixed
