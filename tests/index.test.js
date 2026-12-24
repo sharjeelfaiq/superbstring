@@ -726,6 +726,18 @@ test("removeCodeBlocks removes fenced markdown code and keeps prose", () => {
     superbString.removeCodeBlocks("before\n````md\n```js\nx\n```\n````\nafter"),
     "before\nafter"
   );
+  assert.equal(
+    superbString.removeCodeBlocks("Intro\n```js\nx```\nImportant prose\n\n```js\ny\n```\nEnd"),
+    "Intro\nImportant prose\n\nEnd"
+  );
+  assert.equal(
+    superbString.removeCodeBlocks("> ```js\n> x\n> ```\n\nImportant prose\n\n```js\ny\n```\nEnd"),
+    "> \n\nImportant prose\n\nEnd"
+  );
+  assert.equal(
+    superbString.removeCodeBlocks("> ````js\n> x\n> ````\n\nImportant prose\n\n````js\ny\n````\nEnd"),
+    "> \n\nImportant prose\n\nEnd"
+  );
   const started = performance.now();
   assert.deepEqual(superbString.extractCodeBlocks("```js\nx\n".repeat(10_000)), []);
   assert.ok(performance.now() - started < 500);

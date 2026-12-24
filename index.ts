@@ -1547,8 +1547,8 @@ type ScannedCodeBlock = CodeBlock & {
 
 const scanCodeBlockFences = (str: string): ScannedCodeBlock[] => {
   const blocks: ScannedCodeBlock[] = [];
-  const openFenceRegex = /^[ \t]*(`{3,})([^\r\n`]*)$/;
-  const closeFenceRegex = /^[ \t]*(`{3,})[ \t]*$/;
+  const openFenceRegex = /(?:^|[^`])(`{3,})([^\r\n`]*)$/;
+  const closeFenceRegex = /(?:^|[^`])(`{3,})[ \t]*$/;
 
   let openFence: { start: number; fenceLen: number; language: string; contentStart: number } | null = null;
   let lineStart = 0;
@@ -1564,8 +1564,9 @@ const scanCodeBlockFences = (str: string): ScannedCodeBlock[] => {
     if (!openFence) {
       const openMatch = openFenceRegex.exec(line);
       if (openMatch && hasNewline) {
+        const ticksOffset = openMatch.index + (openMatch[0].length - openMatch[1].length - openMatch[2].length);
         openFence = {
-          start: lineStart,
+          start: lineStart + ticksOffset,
           fenceLen: openMatch[1].length,
           language: openMatch[2].trim(),
           contentStart: nextLineStart,
@@ -1574,11 +1575,14 @@ const scanCodeBlockFences = (str: string): ScannedCodeBlock[] => {
     } else {
       const closeMatch = closeFenceRegex.exec(line);
       if (closeMatch && closeMatch[1].length >= openFence.fenceLen) {
+        const trailingSpaces = closeMatch[0].length - closeMatch[1].length - (closeMatch[0].startsWith("`") ? 0 : 1);
+        const closeTicksEnd = lineEnd - trailingSpaces;
+        const closeTicksStart = closeTicksEnd - closeMatch[1].length;
         blocks.push({
           language: openFence.language,
-          code: str.slice(openFence.contentStart, lineStart).replace(/^\r?\n|\r?\n$/g, ""),
+          code: str.slice(openFence.contentStart, closeTicksStart).replace(/^\r?\n|\r?\n$/g, ""),
           start: openFence.start,
-          end: lineEnd,
+          end: closeTicksEnd,
         });
         openFence = null;
       }
