@@ -30,7 +30,36 @@ test("reverse reverses UTF-16 code units", () => {
 test("slugify lowercases, hyphenates spaces, and removes punctuation", () => {
   assert.equal(superbString.slugify("Hello, World!"), "hello-world");
   assert.equal(superbString.slugify("Already-slugged"), "already-slugged");
+  assert.equal(superbString.slugify("Hello   World"), "hello-world");
+  assert.equal(superbString.slugify("  Hello World  "), "hello-world");
+  assert.equal(superbString.slugify("Café Münster"), "cafe-munster");
+  assert.equal(superbString.slugify("a\tb"), "a-b");
+  assert.equal(superbString.slugify("foo_bar"), "foo-bar");
+  assert.equal(superbString.slugify("2020\u20132024"), "2020-2024");
+  assert.equal(superbString.slugify("a\u2014b"), "a-b");
+  assert.equal(superbString.slugify("and/or"), "and-or");
+  assert.equal(superbString.slugify("a--!@#--b"), "a-b");
+  assert.equal(superbString.slugify("日本語"), "");
+  assert.equal(superbString.slugify("---"), "");
   assert.equal(superbString.slugify(""), "");
+
+  for (const sample of [
+    "Hello, World!",
+    "  Hello   World  ",
+    "Café Münster",
+    "a\tb",
+    "foo_bar",
+    "2020\u20132024",
+    "a\u2014b",
+    "and/or",
+    "a--!@#--b",
+    "日本語",
+    "---",
+    "",
+  ]) {
+    const result = superbString.slugify(sample);
+    assert.ok(result === "" || superbString.isSlug(result), `expected valid slug for ${JSON.stringify(sample)}, got ${JSON.stringify(result)}`);
+  }
 });
 
 test("truncate returns a substring up to the requested length", () => {

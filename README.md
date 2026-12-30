@@ -331,7 +331,7 @@ sentenceCount("One. Two! Three?"); // 3
 
 | Function | Description |
 | --- | --- |
-| `slugify(str)` | Lowercase text, replace spaces with hyphens, and remove non-word characters except hyphens. |
+| `slugify(str)` | Strip accents, lowercase text, replace whitespace, underscores, slashes, dashes, and hyphen runs with single hyphens, remove remaining non-alphanumeric characters, and trim leading or trailing hyphens. Returns an empty string when no ASCII letters or digits remain. |
 | `splitString(str, delimiter?)` | Replace delimiter occurrences with newline characters. |
 | `joinString(str)` | Replace newline characters with spaces. |
 | `duplicate(str, count?)` | Repeat a string. |

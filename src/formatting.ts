@@ -47,16 +47,23 @@ export const reverse = (str: string) => {
 };
 
 /**
- * Converts a string into a slug by removing special characters and replacing spaces with hyphens.
+ * Converts a string into a lowercase URL slug by stripping accents, replacing
+ * whitespace, underscores, slashes, dashes, and hyphen runs with single
+ * hyphens, removing remaining non-alphanumeric characters, and trimming
+ * leading or trailing hyphens. Text with no ASCII letters or digits returns an
+ * empty string.
  * @param {string} str - The string to be slugified.
  * @returns {string} - The slugified string.
  */
 export const slugify = (str: string) => {
-  const slugifiedStr = str
+  return str
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
-    .replace(/ /g, "-")
-    .replace(/[^\w-]+/g, "");
-  return slugifiedStr;
+    .replace(/[\s_/\u2010-\u2015-]+/g, "-")
+    .replace(/[^a-z0-9-]+/g, "")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
 };
 
 /**

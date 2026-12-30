@@ -6,6 +6,10 @@ This project follows the spirit of [Keep a Changelog](https://keepachangelog.com
 
 ## [Unreleased]
 
+### Changed
+
+- `slugify` strips accents, replaces whitespace, underscores, slashes, Unicode dashes, and hyphen runs with single hyphens, removes remaining non-alphanumeric characters, trims leading or trailing hyphens, and returns an empty string when no ASCII letters or digits remain. This changes existing output for inputs with accents, underscores, slashes, dashes, leading/trailing separators, or non-ASCII-only text.
+
 ## [2.7.7]
 
 ### Fixed
