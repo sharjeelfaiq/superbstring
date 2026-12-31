@@ -6,7 +6,7 @@ const superbString = require("../dist/index.js");
 test("case conversion helpers handle spaces, separators, numbers, and empty strings", () => {
   assert.equal(superbString.camelCase("hello world"), "helloWorld");
   assert.equal(superbString.camelCase("  user-id_value 42  "), "userIdValue42");
-  assert.equal(superbString.camelCase("AlreadyMixed_value"), "alreadymixedValue");
+  assert.equal(superbString.camelCase("AlreadyMixed_value"), "alreadyMixedValue");
   assert.equal(superbString.camelCase(""), "");
 
   assert.equal(superbString.pascalCase("hello world"), "HelloWorld");
@@ -79,4 +79,54 @@ test("case-string migration helpers normalize existing case styles", () => {
   );
   assert.equal(superbString.sentenceCase("ÉLAN VITAL. ÉTÉ."), "Élan vital. Été.");
   assert.equal(superbString.sentenceCase(""), "");
+});
+
+test("case helpers split camelCase, acronyms, digits, and Unicode words", () => {
+  assert.equal(superbString.snakeCase("userProfileTitle"), "user_profile_title");
+  assert.equal(superbString.camelCase("userProfileTitle"), "userProfileTitle");
+  assert.equal(superbString.pascalCase("userProfileTitle"), "UserProfileTitle");
+  assert.equal(superbString.kebabCase("userProfileTitle"), "user-profile-title");
+  assert.equal(superbString.titleCase("userProfileTitle"), "User Profile Title");
+  assert.equal(superbString.constantCase("userProfileTitle"), "USER_PROFILE_TITLE");
+  assert.equal(superbString.pascalSnakeCase("userProfileTitle"), "User_Profile_Title");
+  assert.equal(superbString.trainCase("userProfileTitle"), "User-Profile-Title");
+  assert.equal(superbString.dotCase("userProfileTitle"), "user.profile.title");
+  assert.equal(superbString.pathCase("userProfileTitle"), "user/profile/title");
+
+  assert.equal(superbString.snakeCase("XMLHttpRequest"), "xml_http_request");
+  assert.equal(superbString.camelCase("XMLHttpRequest"), "xmlHttpRequest");
+  assert.equal(superbString.noCase("XMLHttpRequest"), "xml http request");
+
+  assert.equal(superbString.camelCase("Über uns"), "überUns");
+  assert.equal(superbString.snakeCase("Über uns"), "über_uns");
+  assert.equal(superbString.noCase("Über uns"), "über uns");
+  assert.equal(superbString.camelCase("caféLatte"), "caféLatte");
+  assert.equal(superbString.snakeCase("caféLatte"), "café_latte");
+
+  // Digits stay attached to the preceding word; standalone digit groups stay separate.
+  assert.equal(superbString.snakeCase("v2Api"), "v2_api");
+  assert.equal(superbString.snakeCase("HTTP2Server"), "http2_server");
+  assert.equal(superbString.camelCase("fooBar2Baz"), "fooBar2Baz");
+
+  // Idempotency on converted outputs.
+  const samples = ["userProfileTitle", "XMLHttpRequest", "Über uns", "v2Api", "foo_bar-baz"];
+  const converters = [
+    superbString.camelCase,
+    superbString.pascalCase,
+    superbString.snakeCase,
+    superbString.kebabCase,
+    superbString.titleCase,
+    superbString.constantCase,
+    superbString.pascalSnakeCase,
+    superbString.trainCase,
+    superbString.dotCase,
+    superbString.pathCase,
+    superbString.noCase,
+  ];
+  for (const sample of samples) {
+    for (const fn of converters) {
+      const once = fn(sample);
+      assert.equal(fn(once), once, `${fn.name}(${sample})`);
+    }
+  }
 });

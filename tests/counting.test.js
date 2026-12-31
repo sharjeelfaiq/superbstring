@@ -6,6 +6,7 @@ const superbString = require("../dist/index.js");
 test("counting helpers return predictable basic counts", () => {
   assert.equal(superbString.wordCount("Hello, world! 123"), 3);
   assert.equal(superbString.wordCount("  multiple   spaces_and-hyphens  "), 4);
+  assert.equal(superbString.wordCount("userName"), 1);
   assert.equal(superbString.wordCount(""), 0);
 
   assert.equal(superbString.charCount("hello"), 5);

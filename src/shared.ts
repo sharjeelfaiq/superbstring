@@ -4,6 +4,17 @@ export const getAsciiWords = (str: string) => {
   return str.match(/[0-9A-Za-z]+/g) || [];
 };
 
+// Splits on non-letter/non-digit boundaries, lower-to-upper transitions, and
+// acronym-to-word transitions while keeping Unicode letters and marks intact.
+// Digits stay attached to the preceding word (for example "v2Api" -> ["v2", "Api"],
+// "HTTP2Server" -> ["HTTP2", "Server"]) and standalone digit runs form their own word.
+const CASE_WORD_PATTERN =
+  /\p{Lu}+(?=\p{Lu}[\p{Ll}\p{M}])|\p{Lu}?[\p{Ll}\p{M}]+(?:[\p{N}]+)?|\p{Lu}+[\p{N}]*|\p{N}+/gu;
+
+export const getCaseWords = (str: string) => {
+  return str.match(CASE_WORD_PATTERN) || [];
+};
+
 export const splitsSurrogatePair = (str: string, index: number) => {
   return (
     /[\uD800-\uDBFF]/.test(str.charAt(index - 1)) &&

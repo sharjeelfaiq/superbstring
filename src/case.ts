@@ -1,12 +1,12 @@
-import { getAsciiWords } from "./shared.js";
+import { getCaseWords } from "./shared.js";
 
-const lowerAsciiWord = (word: string) => {
+const lowerWord = (word: string) => {
   return word.toLowerCase();
 };
 
-const capitalizeAsciiWord = (word: string) => {
-  const lowerWord = lowerAsciiWord(word);
-  return lowerWord.charAt(0).toUpperCase() + lowerWord.slice(1);
+const capitalizeWord = (word: string) => {
+  const lowered = lowerWord(word);
+  return lowered.charAt(0).toUpperCase() + lowered.slice(1);
 };
 
 const joinWords = (
@@ -14,62 +14,68 @@ const joinWords = (
   transform: (word: string) => string,
   separator: string
 ) => {
-  return getAsciiWords(str).map(transform).join(separator);
+  return getCaseWords(str).map(transform).join(separator);
 };
 
 /**
- * Converts a string to camelCase using ASCII word boundaries.
+ * Converts a string to camelCase, splitting on separators, camelCase,
+ * acronym transitions, and Unicode word boundaries. Digits stay attached
+ * to the preceding word.
  *
  * @param {string} str - The input string.
  * @returns {string} The camelCase string.
  */
 export const camelCase = (str: string) => {
-  const words = getAsciiWords(str);
+  const words = getCaseWords(str);
   return words
     .map((word, index) => {
-      return index === 0 ? lowerAsciiWord(word) : capitalizeAsciiWord(word);
+      return index === 0 ? lowerWord(word) : capitalizeWord(word);
     })
     .join("");
 };
 
 /**
- * Converts a string to PascalCase using ASCII word boundaries.
+ * Converts a string to PascalCase, splitting on separators, camelCase,
+ * acronym transitions, and Unicode word boundaries.
  *
  * @param {string} str - The input string.
  * @returns {string} The PascalCase string.
  */
 export const pascalCase = (str: string) => {
-  return getAsciiWords(str).map(capitalizeAsciiWord).join("");
+  return getCaseWords(str).map(capitalizeWord).join("");
 };
 
 /**
- * Converts a string to snake_case using ASCII word boundaries.
+ * Converts a string to snake_case, splitting on separators, camelCase,
+ * acronym transitions, and Unicode word boundaries.
  *
  * @param {string} str - The input string.
  * @returns {string} The snake_case string.
  */
 export const snakeCase = (str: string) => {
-  return getAsciiWords(str).map(lowerAsciiWord).join("_");
+  return getCaseWords(str).map(lowerWord).join("_");
 };
 
 /**
- * Converts a string to kebab-case using ASCII word boundaries.
+ * Converts a string to kebab-case, splitting on separators, camelCase,
+ * acronym transitions, and Unicode word boundaries.
  *
  * @param {string} str - The input string.
  * @returns {string} The kebab-case string.
  */
 export const kebabCase = (str: string) => {
-  return getAsciiWords(str).map(lowerAsciiWord).join("-");
+  return getCaseWords(str).map(lowerWord).join("-");
 };
 
 /**
- * Converts a string to Title Case using ASCII word boundaries.
+ * Converts a string to Title Case, splitting on separators, camelCase,
+ * acronym transitions, and Unicode word boundaries.
  *
  * @param {string} str - The input string.
  * @returns {string} The Title Case string.
  */
 export const titleCase = (str: string) => {
-  return getAsciiWords(str).map(capitalizeAsciiWord).join(" ");
+  return getCaseWords(str).map(capitalizeWord).join(" ");
 };
 
 /**
@@ -119,37 +125,40 @@ export const constantCase = (str: string) => {
  * @returns {string} The Pascal_Snake_Case string.
  */
 export const pascalSnakeCase = (str: string) => {
-  return joinWords(str, capitalizeAsciiWord, "_");
+  return joinWords(str, capitalizeWord, "_");
 };
 
 /**
- * Converts a string to Train-Case using ASCII word boundaries.
+ * Converts a string to Train-Case, splitting on separators, camelCase,
+ * acronym transitions, and Unicode word boundaries.
  *
  * @param {string} str - The input string.
  * @returns {string} The Train-Case string.
  */
 export const trainCase = (str: string) => {
-  return joinWords(str, capitalizeAsciiWord, "-");
+  return joinWords(str, capitalizeWord, "-");
 };
 
 /**
- * Converts a string to dot.case using ASCII word boundaries.
+ * Converts a string to dot.case, splitting on separators, camelCase,
+ * acronym transitions, and Unicode word boundaries.
  *
  * @param {string} str - The input string.
  * @returns {string} The dot.case string.
  */
 export const dotCase = (str: string) => {
-  return joinWords(str, lowerAsciiWord, ".");
+  return joinWords(str, lowerWord, ".");
 };
 
 /**
- * Converts a string to path/case using ASCII word boundaries.
+ * Converts a string to path/case, splitting on separators, camelCase,
+ * acronym transitions, and Unicode word boundaries.
  *
  * @param {string} str - The input string.
  * @returns {string} The path/case string.
  */
 export const pathCase = (str: string) => {
-  return joinWords(str, lowerAsciiWord, "/");
+  return joinWords(str, lowerWord, "/");
 };
 
 /**
@@ -238,12 +247,7 @@ export const toggleCase = (str: string) => {
  * @returns {string} The no-case string.
  */
 export const noCase = (str: string) => {
-  return str
-    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-    .replace(/[\W_]+/g, " ")
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, " ");
+  return getCaseWords(str).map(lowerWord).join(" ");
 };
 
 /**
