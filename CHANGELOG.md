@@ -6,6 +6,10 @@ This project follows the spirit of [Keep a Changelog](https://keepachangelog.com
 
 ## [Unreleased]
 
+### Changed
+
+- `base64Encode`, `base64Decode`, and `compare` now encode and decode UTF-8 text via `TextEncoder` and `TextDecoder` instead of passing raw strings to `btoa` and `atob`. ASCII output is unchanged, non-ASCII input produces UTF-8 Base64 bytes (for example, `base64Encode("é")` is `"w6k="`), `base64Decode` preserves a leading BOM and throws on invalid UTF-8 bytes, and `compare` returns `false` for invalid Base64 or invalid UTF-8 bytes. This is a breaking change for the next major version.
+
 ## [2.7.7]
 
 ### Fixed

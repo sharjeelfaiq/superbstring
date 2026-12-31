@@ -349,9 +349,9 @@ sentenceCount("One. Two! Three?"); // 3
 
 | Function | Description |
 | --- | --- |
-| `base64Encode(str)` | Encode a string as Base64 using platform `btoa`. |
-| `base64Decode(str)` | Decode a Base64 string using platform `atob`. |
-| `compare(str, encodedStr)` | Return whether `encodedStr` decodes to `str`; invalid Base64 returns `false`. |
+| `base64Encode(str)` | Encode a UTF-8 string as Base64 using `TextEncoder` and `btoa`. |
+| `base64Decode(str)` | Decode a Base64-encoded UTF-8 string using `atob` and `TextDecoder`; throws on invalid Base64 or invalid UTF-8 bytes. |
+| `compare(str, encodedStr)` | Return whether `encodedStr` decodes to `str`; invalid Base64 or invalid UTF-8 bytes return `false`. |
 | `encodeUri(str)` | Encode a URI with JavaScript `encodeURI`. |
 | `decodeUri(str)` | Decode a URI with JavaScript `decodeURI`. |
 
@@ -436,7 +436,7 @@ const block: CodeBlock = { language: "js", code: "console.log(1);" };
 - `charCount` counts Unicode code points, not grapheme clusters.
 - `sentenceCount` is a basic punctuation counter, not a natural-language sentence parser.
 - Case conversion helpers based on word splitting use ASCII word-like sequences.
-- `base64Encode`, `base64Decode`, and `compare` rely on platform `btoa` and `atob`.
+- `base64Encode`, `base64Decode`, and `compare` handle UTF-8 text via `TextEncoder` and `TextDecoder` with `btoa` and `atob`. `base64Decode` preserves a leading BOM and throws on invalid UTF-8 bytes; `compare` returns `false` for invalid Base64 or invalid UTF-8 bytes.
 - `encodeUri` and `decodeUri` use JavaScript `encodeURI` and `decodeURI`.
 
 ## FAQ
